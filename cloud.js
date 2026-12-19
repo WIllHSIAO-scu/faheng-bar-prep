@@ -27,6 +27,8 @@ const fahengCloud = (() => {
   setMeta("faheng-account", cached?.account ?? "");
   setMeta("faheng-admin", cached?.admin ? "enabled" : "disabled");
   setMeta("faheng-usage", "enabled");
+  const usageNav = document.getElementById("usage-nav");
+  if (usageNav) usageNav.hidden = !cached?.admin;
 
   let auth = null;
   let db = null;
