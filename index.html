@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#000000">
   <meta name="description" content="台灣律師第一試選擇題練習，支援隨機抽題、交卷詳解與筆記。">
   <meta name="faheng-analysis" content="disabled">
-  <meta name="faheng-admin" content="enabled">
+  <meta name="faheng-admin" content="disabled">
   <meta name="faheng-usage" content="enabled">
-  <meta name="faheng-account" content="65f81b50d8ce53bb0f16eb1fa4490660302518be23079fd8bb7faa2c4a422b6a">
+  <meta name="faheng-account" content="">
   <title>法衡｜台灣律師一試題庫</title>
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./soft.css">
@@ -22,12 +22,18 @@
   <link rel="stylesheet" href="./appearance.css">
   <link rel="stylesheet" href="./mobile-nav.css">
   <link rel="stylesheet" href="./ux-polish.css">
+  <link rel="stylesheet" href="./cloud.css">
   <script src="./theme.js" defer></script>
   <script src="./questions.js" defer></script>
   <script src="./archive.js" defer></script>
   <script src="./subject-classifications.js" defer></script>
   <script src="./highlights.js" defer></script>
   <script src="./analytics.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" defer></script>
+  <script src="./firebase-config.js" defer></script>
+  <script src="./cloud.js" defer></script>
   <script src="./progress.js" defer></script>
   <script src="./favorite-folders.js" defer></script>
   <script src="./explanation-sources.js" defer></script>
@@ -81,7 +87,7 @@
   <dialog id="progress-settings" aria-labelledby="progress-title">
     <h2 id="progress-title">帳號同步</h2>
     <p id="progress-status" role="status">登入法衡後即可同步。</p>
-    <p>在手機和電腦使用同一個 Google 帳號登入 ChatGPT，即可同步已交卷紀錄、錯題、收藏、資料夾與筆記。未交卷的作答保留在開始的裝置。</p>
+    <p>在手機和電腦使用同一個 Google 帳號登入法衡，即可同步已交卷紀錄、錯題、收藏、資料夾與筆記。未交卷的作答保留在開始的裝置。</p>
     <p id="usage-privacy" hidden>網站管理員可查看登入信箱、作答題數與前景使用時間。</p>
     <p id="import-progress-help"></p>
     <button id="import-progress" type="button" class="primary" hidden>合併此裝置的舊紀錄</button>

@@ -1,0 +1,14 @@
+.cloud-account {
+  display: grid;
+  gap: .6rem;
+  margin: .4rem 0 1rem;
+  padding: .9rem 1rem;
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  border-radius: 14px;
+}
+.cloud-account .cloud-who { margin: 0; font-weight: 600; word-break: break-all; }
+.cloud-account .cloud-actions { gap: .5rem; flex-wrap: wrap; }
+.cloud-account [data-cloud-message]:empty { display: none; }
+.cloud-account [data-cloud-message] { margin: 0; }
+.cloud-import summary { cursor: pointer; font-weight: 600; }
+.cloud-import ol { margin: .5rem 0 0; padding-left: 1.3rem; line-height: 1.7; }

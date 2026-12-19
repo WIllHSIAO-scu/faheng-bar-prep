@@ -1,0 +1,43 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isAdmin() {
+      return signedIn() && request.auth.token.email == 'willhsiao989@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    // 帳號基本資料（信箱、最近使用時間），管理員可讀全部
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow write: if signedIn() && request.auth.uid == uid
+        && request.resource.data.email == request.auth.token.email;
+
+      // 同步資料列：[種類, id, 時間戳, 值]，只接受時間戳較新的寫入
+      match /rows/{row} {
+        allow read: if signedIn() && request.auth.uid == uid;
+        allow create: if signedIn() && request.auth.uid == uid
+          && request.resource.data.s is string && request.resource.data.v is string
+          && request.resource.data.v.size() < 900000;
+        allow update: if signedIn() && request.auth.uid == uid
+          && request.resource.data.s is string && request.resource.data.v is string
+          && request.resource.data.v.size() < 900000
+          && request.resource.data.s > resource.data.s;
+        allow delete: if false;
+      }
+    }
+
+    // 使用統計：每日每位使用者一份，本人寫入，管理員讀取
+    match /usage/{date}/visitors/{uid} {
+      allow read: if isAdmin();
+      allow write: if signedIn() && request.auth.uid == uid
+        && request.resource.data.email == request.auth.token.email;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

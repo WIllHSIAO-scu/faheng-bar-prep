@@ -104,13 +104,13 @@ function startProgressSync({snapshot, apply, legacy, refresh}) {
     pendingTimer = setTimeout(sync,200);
   }
 
+  // 原本呼叫 ChatGPT Sites 的 /api/progress，改由 Firebase（cloud.js）處理
   async function request(options = {}) {
-    const response = await fetch("/api/progress", {
-      signal:AbortSignal.timeout(6000), ...options, cache:"no-store",
-      headers:{"X-Faheng-Account":progressAccount,...options.headers}
-    });
-    if (!response.ok) throw new Error(String(response.status));
-    return response.json();
+    if (options.method === "POST") {
+      await fahengCloud.pushRows(JSON.parse(options.body));
+      return {};
+    }
+    return fahengCloud.pullRows(cached);
   }
 
   function sync() {

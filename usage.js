@@ -47,12 +47,7 @@ async function sendUsage() {
   if (!active && !answers.length) return;
   sendingUsage=true;
   try {
-    const reply = await fetch("/api/usage",{
-      method:"POST", keepalive:true,
-      headers:{"Content-Type":"application/json","X-Faheng-Account":progressAccount},
-      body:JSON.stringify({active,answers:answers.map(([,value])=>value)})
-    });
-    if (!reply.ok) return;
+    await fahengCloud.recordUsage({active,answers:answers.map(([,value])=>value)});
     if (active) submittedUsageSlot=slot;
     for (const [key] of answers) {
       pendingUsage.delete(key);
@@ -181,20 +176,15 @@ async function loadUsageReport() {
   usageError="";
   updateUsageReport();
   try {
-    const response = await fetch("/api/admin/usage?date="+encodeURIComponent(usageReportDate),{cache:"no-store"});
-    if (request!==usageRequest) return;
-    if (!response.ok) {
-      if (response.status===403) {
-        usageReportData=null;
-        location.replace(location.pathname+location.search+"#home");
-        location.reload();
-      } else usageError="目前無法載入統計，請重新整理。";
-      return;
-    }
-    const report = await response.json();
+    const report = await fahengCloud.usageReport(usageReportDate);
     if (request===usageRequest) usageReportData=report;
-  } catch {
-    if (request===usageRequest) usageError="目前無法載入統計，請重新整理。";
+  } catch (error) {
+    if (request!==usageRequest) return;
+    if (error.message==="403") {
+      usageReportData=null;
+      location.replace(location.pathname+location.search+"#home");
+      location.reload();
+    } else usageError="目前無法載入統計，請重新整理。";
   } finally {
     if (request===usageRequest) {
       usageLoading=false;
