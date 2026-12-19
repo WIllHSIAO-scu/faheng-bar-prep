@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-Hant-TW" data-appearance="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="台灣律師第一試選擇題練習，支援隨機抽題、交卷詳解與筆記。">
+  <meta name="faheng-analysis" content="disabled">
+  <meta name="faheng-admin" content="enabled">
+  <meta name="faheng-usage" content="enabled">
+  <meta name="faheng-account" content="65f81b50d8ce53bb0f16eb1fa4490660302518be23079fd8bb7faa2c4a422b6a">
+  <title>法衡｜台灣律師一試題庫</title>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./soft.css">
+  <link rel="stylesheet" href="./analytics.css">
+  <link rel="stylesheet" href="./favorite-folders.css">
+  <link rel="stylesheet" href="./explanations.css">
+  <link rel="stylesheet" href="./reading.css">
+  <link rel="stylesheet" href="./usage.css">
+  <link rel="stylesheet" href="./highlights.css">
+  <link rel="stylesheet" href="./exam-progress.css">
+  <link rel="stylesheet" href="./appearance.css">
+  <link rel="stylesheet" href="./mobile-nav.css">
+  <link rel="stylesheet" href="./ux-polish.css">
+  <script src="./theme.js" defer></script>
+  <script src="./questions.js" defer></script>
+  <script src="./archive.js" defer></script>
+  <script src="./subject-classifications.js" defer></script>
+  <script src="./highlights.js" defer></script>
+  <script src="./analytics.js" defer></script>
+  <script src="./progress.js" defer></script>
+  <script src="./favorite-folders.js" defer></script>
+  <script src="./explanation-sources.js" defer></script>
+  <script src="./explanation-notes.js" defer></script>
+  <script src="./explanations.js" defer></script>
+  <script src="./usage.js" defer></script>
+  <script src="./question-notes.js" defer></script>
+  <script src="./exam-progress.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="#home"><span class="brand-mark" aria-hidden="true">⚖︎</span><span>法衡<span class="brand-en">BAR PREP</span></span></a>
+    <div class="mobile-menu-controls">
+      <span id="mobile-current-page"></span>
+      <button id="mobile-menu-toggle" type="button" aria-controls="site-menu" aria-expanded="false">
+        <span aria-hidden="true">☰</span> 選單
+      </button>
+    </div>
+    <div id="site-menu">
+      <div class="nav-heading">練習中心</div>
+      <nav aria-label="主要導覽">
+        <a href="#home" data-page="home"><span aria-hidden="true">▦</span>練習總覽</a>
+        <a href="#wrong" data-page="wrong"><span aria-hidden="true">▤</span>錯題複習</a>
+        <a href="#history" data-page="history"><span aria-hidden="true">◷</span>作答紀錄</a>
+        <a href="#favorites" data-page="favorites"><span aria-hidden="true">☆</span>收藏題目</a>
+      </nav>
+      <nav aria-label="學習統計">
+        <a href="#analytics" data-page="analytics"><span aria-hidden="true">▥</span>學習分析</a>
+        <a href="#exam-progress" data-page="exam-progress"><span aria-hidden="true">▦</span>考試進度</a>
+      </nav>
+      <nav aria-label="管理" id="usage-nav"><a href="#admin" data-page="admin"><span aria-hidden="true">▤</span>使用後台</a></nav>
+      <div id="mobile-menu-tools"></div>
+    </div>
+    <div class="side-footer"><span>台灣律師考試 · 第一試</span><small>登入即可跨裝置同步</small></div>
+  </aside>
+  <div class="shell">
+    <header class="topbar" id="site-topbar">
+      <span id="breadcrumb">練習中心 <b>/</b> 練習總覽</span>
+      <div class="topbar-tools">
+        <button id="open-progress-settings" type="button" aria-haspopup="dialog" hidden>帳號同步</button>
+        <button id="pick-theme" type="button" aria-haspopup="dialog"><span class="theme-swatch" aria-hidden="true"></span>配色</button>
+        <div class="appearance-switch" role="group" aria-label="網站外觀">
+          <button type="button" data-appearance-choice="light" aria-label="白天模式" title="白天模式" aria-pressed="false"><span aria-hidden="true">☀</span></button>
+          <button type="button" data-appearance-choice="dark" aria-label="黑夜模式" title="黑夜模式" aria-pressed="true"><span aria-hidden="true">☾</span></button>
+        </div>
+      </div>
+    </header>
+    <main id="main" tabindex="-1"></main>
+  </div>
+  <dialog id="progress-settings" aria-labelledby="progress-title">
+    <h2 id="progress-title">帳號同步</h2>
+    <p id="progress-status" role="status">登入法衡後即可同步。</p>
+    <p>在手機和電腦使用同一個 Google 帳號登入 ChatGPT，即可同步已交卷紀錄、錯題、收藏、資料夾與筆記。未交卷的作答保留在開始的裝置。</p>
+    <p id="usage-privacy" hidden>網站管理員可查看登入信箱、作答題數與前景使用時間。</p>
+    <p id="import-progress-help"></p>
+    <button id="import-progress" type="button" class="primary" hidden>合併此裝置的舊紀錄</button>
+    <form method="dialog" class="row dialog-actions"><button class="secondary">關閉</button></form>
+  </dialog>
+  <dialog id="question-note-reader" aria-labelledby="note-reader-title">
+    <div class="row note-reader-header">
+      <h2 id="note-reader-title">題目筆記</h2>
+      <button type="button" class="secondary" data-close-note-reader autofocus>關閉</button>
+    </div>
+    <form class="note-reader-content" data-note-reader-editor>
+      <p class="field-label">編輯筆記</p>
+      <div data-note-reader-toolbar></div>
+      <div id="note-reader-text" class="rich-note-input" data-rich-note-editor contenteditable="true" role="textbox" aria-label="編輯筆記" aria-multiline="true"></div>
+      <span class="note-format-status" data-note-format-status role="status"></span>
+      <div class="row note-actions"><button type="submit" class="secondary">儲存筆記</button><span data-note-save-status role="status" class="muted"></span></div>
+    </form>
+  </dialog>
+  <dialog id="confirm-note-close" aria-labelledby="confirm-note-close-title" aria-describedby="confirm-note-close-description">
+    <h2 id="confirm-note-close-title">要儲存筆記嗎？</h2>
+    <p id="confirm-note-close-description">這個視窗裡還有未儲存的變更。</p>
+    <div class="row dialog-actions">
+      <button type="button" class="secondary" data-discard-note-close>否，不儲存</button>
+      <button type="button" class="primary" data-save-note-close autofocus>是，儲存並關閉</button>
+    </div>
+  </dialog>
+  <dialog id="note-link-dialog" aria-labelledby="note-link-title">
+    <h2 id="note-link-title">新增連結</h2>
+    <form data-note-link-form>
+      <label class="field-label" for="note-link-url">網址</label>
+      <input class="folder-input" type="url" id="note-link-url" name="url" maxlength="2000" placeholder="https://…" required autofocus>
+      <label class="field-label" for="note-link-label">名稱（選填）</label>
+      <input class="folder-input" type="text" id="note-link-label" name="label" maxlength="100">
+      <p role="status"></p>
+      <div class="row dialog-actions"><button type="button" data-close-note-link>取消</button><button type="submit" class="primary">儲存連結</button></div>
+    </form>
+  </dialog>
+  <dialog id="theme-settings" aria-labelledby="theme-settings-title">
+    <h2 id="theme-settings-title">網站配色</h2>
+    <label class="field-label" for="theme-choice">配色主題</label>
+    <select id="theme-choice">
+      <option value="gold">金色</option>
+      <option value="blue">藍色</option>
+      <option value="green">綠色</option>
+      <option value="purple">紫色</option>
+      <option value="orange">橘色</option>
+      <option value="pink">粉紅色</option>
+      <option value="teal">青色</option>
+      <option value="custom">自訂顏色</option>
+    </select>
+    <label class="custom-color" for="theme-color" hidden>自訂顏色 <input id="theme-color" type="color" value="#63aaff"></label>
+    <form method="dialog" class="row dialog-actions"><button class="primary">完成</button></form>
+  </dialog>
+  <dialog id="copy-question-dialog" aria-labelledby="copy-question-title">
+    <h2 id="copy-question-title">複製題目</h2>
+    <p>瀏覽器無法直接寫入剪貼簿。請複製下方已選取的文字。</p>
+    <textarea aria-label="題目與選項" readonly rows="9"></textarea>
+    <form method="dialog" class="row dialog-actions"><button class="secondary">關閉</button></form>
+  </dialog>
+  <dialog id="wrong-favorite-dialog" aria-labelledby="wrong-favorite-title"></dialog>
+  <dialog id="favorite-folder-dialog" aria-labelledby="favorite-folder-dialog-title"></dialog>
+  <dialog id="practice-settings" aria-labelledby="practice-settings-title"></dialog>
+  <section id="highlight-tools" aria-label="螢光筆工具" hidden>
+    <span data-highlight-hint>長按或拖曳選取文字</span>
+    <div class="highlight-tools-row">
+      <div class="highlight-palette" role="group" aria-label="螢光筆顏色">
+        <button type="button" class="highlight-yellow" aria-label="黃色" aria-pressed="true" data-highlight-color="yellow"></button>
+        <button type="button" class="highlight-green" aria-label="綠色" aria-pressed="false" data-highlight-color="green"></button>
+        <button type="button" class="highlight-rose" aria-label="粉紅色" aria-pressed="false" data-highlight-color="rose"></button>
+        <button type="button" class="highlight-blue" aria-label="藍色" aria-pressed="false" data-highlight-color="blue"></button>
+        <button type="button" class="highlight-orange" aria-label="橘色" aria-pressed="false" data-highlight-color="orange"></button>
+      </div>
+      <button type="button" data-highlight-operation="paint" class="primary" disabled>畫重點</button>
+      <button type="button" data-highlight-operation="erase" class="secondary" disabled>擦除</button>
+      <button type="button" class="secondary">完成</button>
+    </div>
+    <div data-question-format></div>
+    <span id="highlight-status" class="visually-hidden" role="status"></span>
+  </section>
+</body>
+</html>

@@ -1,0 +1,65 @@
+:root {
+  --analysis-right: #76dbaf;
+  --analysis-wrong: #f394a3;
+  --analysis-blank: #8c98ad;
+}
+
+.analytics-period { margin: 16px 0 12px; }
+.analysis-metrics { margin-top: 12px; }
+.analysis-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+.analysis-grid .panel { min-width: 0; }
+.analysis-ring-layout { display: grid; grid-template-columns: minmax(108px, 170px) minmax(105px, 1fr); align-items: center; gap: 20px; margin-top: 17px; }
+.analysis-ring {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 11%;
+  border-radius: 50%;
+  background: conic-gradient(var(--analysis-right) var(--correct-end), var(--analysis-wrong) 0 var(--wrong-end), var(--analysis-blank) 0);
+  box-shadow: 0 10px 23px -14px #000b;
+}
+.analysis-ring.empty-ring { background: var(--line); }
+.analysis-ring-center { display: grid; place-content: center; gap: 1px; width: 100%; aspect-ratio: 1; border-radius: 50%; text-align: center; background: var(--panel); }
+.analysis-ring-center strong { font-size: clamp(19px, 2.6vw, 30px); font-variant-numeric: tabular-nums; line-height: 1.2; }
+.analysis-ring-center span { color: var(--muted); font-size: 13px; }
+.analysis-legend { margin: 0; }
+.analysis-legend div { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; padding-block: 8px; }
+.analysis-legend div + div { border-top: 1px solid var(--line); }
+.analysis-legend dt { display: flex; align-items: center; gap: 7px; }
+.analysis-legend dd { margin: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.analysis-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--analysis-blank); }
+.analysis-dot.right { background: var(--analysis-right); }
+.analysis-dot.wrong { background: var(--analysis-wrong); }
+.analysis-highlights > p { margin: 5px 0 13px; font-size: 14px; }
+.analysis-insight { display: flex; align-items: center; justify-content: space-between; gap: 9px; padding: 9px 12px; border-radius: var(--control-radius); background: var(--input); margin-top: 8px; }
+.analysis-insight > div > span { color: var(--muted); font-size: 13px; }
+.analysis-insight strong { color: var(--analysis-right); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.analysis-insight.focus strong { color: var(--analysis-wrong); }
+.analysis-empty { color: var(--muted); }
+.analysis-method { font-size: 14px; margin: 11px 1px 16px; }
+.analysis-trend, .analysis-subjects { margin-top: 16px; }
+.analysis-trend ol { list-style: none; display: flex; margin: 0; padding: 0; gap: 8px; overflow-x: auto; }
+.analysis-trend li { flex: 1 0 56px; display: grid; grid-template-rows: auto 72px auto; gap: 5px; justify-items: center; font-size: 13px; white-space: nowrap; }
+.analysis-trend time { color: var(--muted); }
+.analysis-trend-track { width: min(28px, 75%); display: flex; align-items: end; border-radius: 8px; background: var(--input); }
+.analysis-trend-track span { width: 100%; border-radius: inherit; background: linear-gradient(180deg, var(--accent), var(--accent-edge)); }
+.analysis-subjects table { border-collapse: collapse; width: 100%; text-align: left; font-size: 14px; }
+.analysis-subjects th, .analysis-subjects td { padding: 9px 8px; border-bottom: 1px solid var(--line); }
+.analysis-subjects thead th { color: var(--muted); font-weight: 650; }
+.analysis-subjects tr > :nth-child(n+3) { text-align: right; white-space: nowrap; }
+.analysis-subjects tbody tr:last-child > * { border: 0; }
+.analysis-rate { display: flex; align-items: center; gap: 10px; min-width: 90px; }
+.analysis-rate > span:first-child { min-width: 3.25em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.analysis-track { width: clamp(20px, 11vw, 134px); flex: 0 1 auto; height: 6px; border-radius: 999px; background: var(--line); }
+.analysis-track i { height: 100%; display: block; background: var(--accent-visible); border-radius: inherit; }
+.analysis-drill { color: var(--accent-visible); background: var(--accent-soft); padding: 4px 9px; min-width: 38px; }
+
+@media (max-width: 960px) { .analysis-grid { grid-template-columns: minmax(0,1fr); } }
+@media (max-width: 620px) {
+  .analysis-ring-layout { gap: 14px; grid-template-columns: minmax(100px,135px) minmax(85px,1fr); }
+  .analysis-subjects th, .analysis-subjects td { padding: 8px 4px; }
+  .analysis-rate { min-width: 61px; gap: 4px; }
+  .analysis-track { width: 22px; }
+  .analysis-trend ol { padding-bottom: 6px; }
+}

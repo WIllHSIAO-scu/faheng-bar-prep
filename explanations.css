@@ -1,0 +1,25 @@
+.question-explanation {
+  margin: 16px 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  background: var(--input);
+}
+.question-explanation h3 { margin-top: 0; }
+.choice-reasons { list-style: none; padding: 0; margin: 12px 0; }
+.choice-reasons li { padding: 10px 0; border-top: 1px solid var(--line); }
+.choice-reasons strong { color: var(--accent-visible); }
+.choice-reasons p { margin: 5px 0 0; overflow-wrap: anywhere; }
+[data-explanation-status]:empty { display: none; }
+.extended-explanation { margin: 10px 0 0; }
+.extended-explanation a { color: var(--accent-visible); text-decoration: underline; text-underline-offset: 3px; }
+
+.question-law-references {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.question-law-references h4 { margin: 0 0 5px; }
+.question-law-references p { margin: 5px 0; }
+.law-link-list { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding-inline-start: 18px; }
+.question-law-references a { text-decoration: underline; text-underline-offset: 3px; }

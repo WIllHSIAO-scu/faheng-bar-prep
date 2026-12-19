@@ -1,0 +1,55 @@
+#usage-nav[hidden], #usage-privacy[hidden] { display: none; }
+.usage-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px 14px;
+  margin-bottom: 14px;
+}
+.usage-controls input {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 8px 10px;
+  color: var(--ink);
+  background: var(--input);
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  font: inherit;
+}
+.usage-controls button { min-height: 44px; }
+.usage-panel + .usage-panel { margin-top: 14px; }
+.usage-panel h2 { margin-bottom: 4px; }
+.usage-panel table { width: 100%; table-layout: fixed; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.usage-panel th, .usage-panel td { padding: 9px 7px; border-bottom: 1px solid var(--line); text-align: left; }
+.usage-panel thead th { color: var(--muted); font-weight: 600; }
+.usage-users th:first-child { width: 47%; }
+.usage-users button {
+  max-width: 100%;
+  min-height: 38px;
+  padding: 6px 8px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.usage-users button[aria-pressed="true"] { color: var(--accent-visible); background: var(--accent-soft); border-color: var(--accent-edge); }
+.usage-selected { overflow-wrap: anywhere; }
+.usage-hours th:first-child { width: 28%; }
+.usage-hours th:nth-child(2) { width: 40%; }
+.usage-count { display: flex; align-items: center; gap: 7px; }
+.usage-count > span:last-child { white-space: nowrap; }
+.usage-bar { flex: 1; min-width: 0; max-width: 18rem; height: 8px; background: var(--input); border-radius: 99px; }
+.usage-bar i { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.usage-footnote { margin-top: 14px; font-size: 13px; line-height: 1.65; }
+@media (min-width: 621px) and (max-width: 800px) {
+  #usage-nav { flex-basis: auto; }
+}
+@media (max-width: 620px) {
+  #usage-nav { order: 3; flex: 1 0 100%; }
+  #usage-nav > a { flex: 1; }
+  .usage-panel th, .usage-panel td { padding-inline: 4px; font-size: 13px; }
+  .usage-users button { min-height: 44px; font-size: 13px; }
+  .usage-hours th:first-child { width: 34%; }
+  .usage-hours th:nth-child(2) { width: 34%; }
+}
+.usage-search { flex: 1 1 230px; min-width: 0; }
+.usage-search input { width: 100%; }
+.usage-latest { margin-bottom: 10px; }
