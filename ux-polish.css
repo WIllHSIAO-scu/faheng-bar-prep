@@ -528,3 +528,40 @@ button.question-point:hover { border-style: solid; filter: brightness(1.08); }
   .review-today { padding: 16px; }
   .review-today .primary { flex: 1 1 100%; }
 }
+
+/* ---------- 學習分析：弱點考點 ---------- */
+.weak-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+.weak-toolbar .field-label { margin: 0; }
+.weak-toolbar select {
+  min-height: 40px; padding: 6px 12px; border: 1px solid var(--line); border-radius: var(--control-radius, 14px);
+  background: var(--input); color: var(--ink); font: inherit;
+}
+.weak-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.weak-row {
+  display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px;
+}
+.weak-rank {
+  display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+  background: var(--input); font-weight: 800; font-variant-numeric: tabular-nums;
+}
+.weak-row:nth-child(-n+3) .weak-rank { background: var(--red); color: var(--bg); }
+.weak-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.weak-name {
+  min-height: 0; padding: 0; border: 0; background: none; color: var(--ink); font: inherit;
+  font-size: 16px; font-weight: 700; letter-spacing: .02em; text-align: left; cursor: pointer;
+}
+.weak-name:hover { color: var(--accent-visible); text-decoration: underline; }
+.weak-subject, .weak-star { padding: 0 8px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: .04em; }
+.weak-subject { border: 1px solid var(--line); color: var(--muted); }
+.weak-star { border: 1px solid var(--accent-edge); color: var(--accent-visible); }
+.weak-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-top: 6px; font-size: 13.5px; color: var(--muted); }
+.weak-stats strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+.weak-stats strong.is-bad { color: var(--red); }
+.weak-bar { display: inline-block; width: 90px; height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.weak-bar i { display: block; height: 100%; background: var(--green); border-radius: inherit; }
+.weak-review { min-height: 40px; white-space: nowrap; }
+@media (max-width: 620px) {
+  .weak-row { grid-template-columns: 28px minmax(0, 1fr); }
+  .weak-review { grid-column: 1 / -1; width: 100%; }
+}
