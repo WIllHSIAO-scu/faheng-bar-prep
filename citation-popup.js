@@ -85,9 +85,9 @@ function citationQuestionRow(q, viaExplanation, history) {
     : '<span class="pc-status is-right">答對 '+counts.right+(counts.wrong ? '・錯 '+counts.wrong : '')+'</span>';
   const label = q.year ? qNumberLabel(q) : "自編題 · "+escapeText(q.topic ?? "");
   const preview = Array.from(q.prompt ?? "");
-  return '<li><div class="pc-q-head"><span class="pc-q-label">'+label+'</span>'+
+  return '<li><button type="button" class="pc-q-open" data-open-question="'+escapeText(q.id)+'" title="查看這一題"><div class="pc-q-head"><span class="pc-q-label">'+label+'</span>'+
     (viaExplanation ? '<span class="pc-tag is-second">詳解提到</span>' : '<span class="pc-tag">題目提到</span>')+status+'</div>'+
-    '<p>'+escapeText(preview.length > 70 ? preview.slice(0, 70).join("")+"…" : preview.join(""))+'</p></li>';
+    '<p>'+escapeText(preview.length > 70 ? preview.slice(0, 70).join("")+"…" : preview.join(""))+'</p></button></li>';
 }
 
 function citationQuestions(entry) {

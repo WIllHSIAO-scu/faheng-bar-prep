@@ -454,3 +454,77 @@ button.question-point:hover { border-style: solid; filter: brightness(1.08); }
 }
 .cite-expand { margin-top: 8px; min-height: 36px; font-size: 14px; }
 #citation-popup .pc-note a { color: var(--accent-visible); }
+
+/* ---------- 題目清單可點開 ---------- */
+.pc-q-open {
+  display: block; width: 100%; min-height: 0; padding: 0; margin: 0; border: 0; background: none;
+  color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.pc-questions li:has(.pc-q-open) { padding: 0; }
+.pc-questions li:has(.pc-q-open) .pc-q-open { padding: 10px 12px; border-radius: 12px; }
+.pc-q-open:hover { background: var(--accent-soft); }
+.pc-q-open:hover .pc-q-label { color: var(--accent-visible); }
+
+/* ---------- 單題檢視 ---------- */
+.question-view .result-item summary { cursor: default; }
+.question-view-actions { margin-top: 16px; justify-content: flex-end; }
+
+/* ---------- 題目搜尋 ---------- */
+.search-input {
+  width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid var(--line);
+  border-radius: var(--control-radius, 14px); background: var(--input); color: var(--ink);
+  font: inherit; font-size: 16px;
+}
+.search-input:focus { border-color: var(--accent-edge); outline: 2px solid var(--ux-focus); outline-offset: 1px; }
+#search-results { margin-top: 16px; }
+.search-summary {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  margin-bottom: 12px; font-size: 15px;
+}
+.search-summary strong { font-size: 18px; color: var(--accent-visible); }
+
+/* ---------- 今日該複習 ---------- */
+.review-today {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+  margin-top: 14px; padding: 18px 22px; border-color: var(--accent-edge);
+}
+.review-today h2 { margin: 4px 0 2px; font-size: 20px; }
+.review-today h2 strong { color: var(--accent-visible); font-size: 26px; }
+.review-today p { margin: 0; font-size: 14px; }
+.review-today .primary { min-height: 46px; }
+
+/* ---------- 練習模式 ---------- */
+.mode-badge {
+  display: inline-block; margin-left: 10px; padding: 2px 10px; border-radius: 999px; vertical-align: middle;
+  background: var(--accent); color: var(--accent-ink); font-size: 13px; font-weight: 700; letter-spacing: .06em;
+}
+.quiz-reading .option.is-correct { border-color: var(--green); box-shadow: inset 4px 0 0 var(--green); }
+.quiz-reading .option.is-correct .option-letter { background: var(--green); border-color: var(--green); color: var(--bg); }
+.quiz-reading .option.is-wrong { border-color: var(--red); box-shadow: inset 4px 0 0 var(--red); }
+.quiz-reading .option.is-wrong .option-letter { background: var(--red); border-color: var(--red); color: var(--bg); }
+.quiz-reading .option:disabled { opacity: 1; cursor: default; }
+.instant-confirm { margin-top: 12px; justify-content: flex-end; }
+.instant-feedback {
+  width: 100%; max-width: var(--reading-column, 49rem); margin: 16px auto 0;
+  padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px;
+}
+.instant-feedback.is-right { border-color: var(--green); }
+.instant-feedback.is-wrong { border-color: var(--red); }
+.instant-verdict { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; margin: 0 0 8px; font-size: 18px; font-weight: 700; }
+.instant-feedback.is-right .instant-verdict { color: var(--green); }
+.instant-feedback.is-wrong .instant-verdict { color: var(--red); }
+.instant-verdict span { font-size: 15px; color: var(--ink); }
+
+/* ---------- 快捷鍵提示 ---------- */
+.shortcut-hint {
+  width: 100%; max-width: var(--reading-column, 49rem); margin: 10px auto 0;
+  font-size: 12.5px; color: var(--muted); text-align: right;
+}
+.shortcut-hint kbd {
+  display: inline-block; min-width: 20px; padding: 0 5px; margin: 0 1px; border: 1px solid var(--line);
+  border-bottom-width: 2px; border-radius: 5px; background: var(--input); font: inherit; font-size: 12px; text-align: center;
+}
+@media (max-width: 620px) {
+  .review-today { padding: 16px; }
+  .review-today .primary { flex: 1 1 100%; }
+}
