@@ -66,10 +66,29 @@ const setup = {scope:"all",subject:"const",point:"",size:10,bank:"all",year:"all
 const pointCatalog = typeof examPointCatalog !== "undefined" ? examPointCatalog : [];
 const pointAssignments = typeof examPointAssignments !== "undefined" ? examPointAssignments : {};
 const pointById = new Map(pointCatalog.map(point=>[point.id,point]));
+// point：""＝全部、"none"＝未分類、"low"＝低信心待確認、數字＝考點 id
 function matchesPoint(q, point) {
   if (point === "" || point === undefined) return true;
   const assigned = pointAssignments[q.id];
+  if (point === "none") return !assigned;
+  if (point === "low") return Boolean(assigned) && assigned[2]===1;
   return Boolean(assigned) && (assigned[0]===Number(point) || assigned[1]===Number(point));
+}
+function pointFilterName(point) {
+  if (point === "none") return "未分類";
+  if (point === "low") return "待確認考點";
+  return pointById.get(Number(point))?.name ?? "";
+}
+// 題目標頭的考點標籤：主考點名稱，次考點放在提示文字；低信心標「待確認」，沒有分類標「未分類」
+function questionPointTag(q) {
+  if (!pointCatalog.length) return "";
+  const assigned = pointAssignments[q.id];
+  if (!assigned) return '<span class="question-point is-none">考點・未分類</span>';
+  const main = pointById.get(assigned[0]);
+  if (!main) return "";
+  const second = assigned[1]!==assigned[0] ? pointById.get(assigned[1]) : null;
+  return '<button type="button" class="question-point'+(assigned[2]===1?' is-low':'')+'" data-point-card="'+main.id+'" title="查看考點卡片'+(second?'（次考點：'+escapeText(second.name)+'）':'')+'">考點・'+
+    escapeText(main.name)+(assigned[2]===1?'<small>待確認</small>':'')+'</button>';
 }
 const practiceModes = {
   random:{label:"隨機練習",title:"隨機練習"},
@@ -411,7 +430,7 @@ function questionMetadata(q) {
   const label=subject ? '<span class="question-subject" data-subject="'+escapeText(q.subject)+'">'+escapeText(subject)+'</span>' : "";
   const detail=escapeText(q.year ? qNumberLabel(q) : q.topic);
   const description='<span>'+detail+'</span>';
-  return q.year ? description+label : label+description;
+  return (q.year ? description+label : label+description)+questionPointTag(q);
 }
 
 function questionCountBadge(id) {
@@ -476,21 +495,30 @@ function pointControl() {
   if (setup.scope!=="subject" || !pointCatalog.length) return "";
   const name = subjectName(setup.subject);
   const points = pointCatalog.filter(point=>point.subject===name);
-  if (!points.length) return "";
   const base = pool({...setup,point:""});
   const counts = new Map();
+  let unassigned = 0;
+  let low = 0;
   for (const q of base) {
     const assigned = pointAssignments[q.id];
-    if (!assigned) continue;
+    if (!assigned) {
+      unassigned++;
+      continue;
+    }
+    if (assigned[2]===1) low++;
     for (const id of new Set([assigned[0],assigned[1]])) counts.set(id,(counts.get(id) ?? 0)+1);
   }
+  const special = (value,label,n)=>'<option value="'+value+'" '+(setup.point===value?"selected":"")+(n?"":" disabled")+'>'+label+'（'+n+' 題）</option>';
   const options = points.map(point=>{
     const n = counts.get(point.id) ?? 0;
     return '<option value="'+point.id+'" '+(String(point.id)===String(setup.point)?"selected":"")+(n?"":" disabled")+'>'+
       (point.star?"★ ":"")+escapeText(point.name)+'（'+n+' 題）</option>';
   }).join("");
-  return '<fieldset><label for="exam-point" class="field-label">考點</label><select id="exam-point"><option value="">全部考點</option>'+options+
-    '</select><small>依考點全覽自動分類，約七成準確；★ 為近五年常考。</small></fieldset>';
+  return '<fieldset><label for="exam-point" class="field-label">考點</label><select id="exam-point"><option value="">全部考點</option>'+
+    '<optgroup label="整理用">'+special("none","未分類",unassigned)+special("low","待確認（低信心分類）",low)+'</optgroup>'+
+    (points.length ? '<optgroup label="'+escapeText(name)+'考點">'+options+'</optgroup>' : '')+
+    '</select>'+(pointById.has(Number(setup.point)) && setup.point!=="" ? '<button type="button" class="secondary point-card-open" data-point-card="'+Number(setup.point)+'">查看考點卡片</button>' : '')+
+    '<small>'+(points.length ? '依考點全覽自動分類，約七成準確；★ 為近五年常考。' : '考點全覽沒有這一科，題目都列在「未分類」。')+'</small></fieldset>';
 }
 function home() {
   const totals = stats(state.history.flatMap(record => record.items));
@@ -797,7 +825,7 @@ function recordName(record) {
     ? (recordedYears[0] ? recordedYears[0]+" 年" : "自編題") : recordedYears.length ? "跨年度" : "全部年度";
   const groups=["綜合法學（一）","綜合法學（二）"];
   const scope=savedScope?.scope;
-  let label=scope==="subject" ? subjectName(savedScope.subject)+(savedScope.point!==undefined && savedScope.point!=="" && pointById.has(Number(savedScope.point)) ? "・"+pointById.get(Number(savedScope.point)).name : "")
+  let label=scope==="subject" ? subjectName(savedScope.subject)+(savedScope.point ? "・"+pointFilterName(savedScope.point) : "")
     : scope==="all" ? "全部科目" : scope==="1" || scope==="2" ? groups[Number(scope)-1] : papers[scope]?.name;
   if (!label && questions.length) {
     const first=questions[0];
