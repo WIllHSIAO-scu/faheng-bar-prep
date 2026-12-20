@@ -61,7 +61,16 @@ let favorites = readFavorites();
 let favoriteMessage = "";
 let favoriteFolders = readFavoriteFolders();
 let storageIssue = false;
-const setup = {scope:"all",subject:"const",size:10,bank:"all",year:"all",mode:"random"};
+const setup = {scope:"all",subject:"const",point:"",size:10,bank:"all",year:"all",mode:"random"};
+// 考點分類（exam-points.js）：examPointAssignments[題目ID] = [主考點, 次考點, 信心]
+const pointCatalog = typeof examPointCatalog !== "undefined" ? examPointCatalog : [];
+const pointAssignments = typeof examPointAssignments !== "undefined" ? examPointAssignments : {};
+const pointById = new Map(pointCatalog.map(point=>[point.id,point]));
+function matchesPoint(q, point) {
+  if (point === "" || point === undefined) return true;
+  const assigned = pointAssignments[q.id];
+  return Boolean(assigned) && (assigned[0]===Number(point) || assigned[1]===Number(point));
+}
 const practiceModes = {
   random:{label:"隨機練習",title:"隨機練習"},
   new:{label:"只做新題",title:"新題練習"},
@@ -173,7 +182,7 @@ function pool(options = setup) {
     if (options.bank === "official" && !q.year || options.bank === "original" && q.year) return false;
     if (options.year !== "all" && q.year !== Number(options.year)) return false;
     if (options.scope === "all") return true;
-    if (options.scope === "subject") return q.subject === options.subject;
+    if (options.scope === "subject") return q.subject === options.subject && matchesPoint(q, options.point);
     if (options.scope in papers) return q.paper === options.scope;
     return groupFor(q) === Number(options.scope);
   });
@@ -449,6 +458,7 @@ function controls() {
     '<fieldset '+(isOriginal?"hidden":"")+'><label for="year" class="field-label">考試年度</label><select id="year"><option value="all">全部年份</option>'+yearChoices+'</select></fieldset>'+
     '<fieldset><legend class="field-label">出題範圍</legend><div class="segments">'+scopes.map(([id,name])=>chooseButton(name,"scope",id,setup.scope===id)).join("")+'</div></fieldset>'+
     '<fieldset '+(setup.scope==="subject"?"":"hidden")+'><label for="subject" class="field-label">選擇科目</label><select id="subject">'+subjects.map(s=>'<option value="'+s.id+'" '+(setup.subject===s.id?"selected":"")+'>'+s.name+'</option>').join("")+'</select><small>單一科目依目前已標記的題目出題。較早年度可用分卷篩選全部試題。</small></fieldset>'+
+    pointControl()+
     '<fieldset><legend class="field-label">練習方式</legend><div class="segments practice-mode-options">'+choices+'</div>'+
     (hint ? '<small class="practice-mode-hint">'+hint+'</small>' : '')+'</fieldset>'+
     '<fieldset><legend class="field-label">題目數量</legend><div class="segments">'+[5,10,15,20,50,100,"all"].map(n=>
@@ -460,6 +470,27 @@ function controls() {
     '>開始作答</button>'+resume+'<small>單回最多 '+maxPracticeSize+' 題</small></div>'+
     (practiceMessage || !list.length ? '<p class="muted practice-mode-hint" role="status">'+
       (practiceMessage || "目前沒有符合條件的題目。")+'</p>' : '')+'</section>';
+}
+// 單一科目下的「考點」篩選：只列出該科考點，並顯示目前條件下的題數
+function pointControl() {
+  if (setup.scope!=="subject" || !pointCatalog.length) return "";
+  const name = subjectName(setup.subject);
+  const points = pointCatalog.filter(point=>point.subject===name);
+  if (!points.length) return "";
+  const base = pool({...setup,point:""});
+  const counts = new Map();
+  for (const q of base) {
+    const assigned = pointAssignments[q.id];
+    if (!assigned) continue;
+    for (const id of new Set([assigned[0],assigned[1]])) counts.set(id,(counts.get(id) ?? 0)+1);
+  }
+  const options = points.map(point=>{
+    const n = counts.get(point.id) ?? 0;
+    return '<option value="'+point.id+'" '+(String(point.id)===String(setup.point)?"selected":"")+(n?"":" disabled")+'>'+
+      (point.star?"★ ":"")+escapeText(point.name)+'（'+n+' 題）</option>';
+  }).join("");
+  return '<fieldset><label for="exam-point" class="field-label">考點</label><select id="exam-point"><option value="">全部考點</option>'+options+
+    '</select><small>依考點全覽自動分類，約七成準確；★ 為近五年常考。</small></fieldset>';
 }
 function home() {
   const totals = stats(state.history.flatMap(record => record.items));
@@ -766,7 +797,7 @@ function recordName(record) {
     ? (recordedYears[0] ? recordedYears[0]+" 年" : "自編題") : recordedYears.length ? "跨年度" : "全部年度";
   const groups=["綜合法學（一）","綜合法學（二）"];
   const scope=savedScope?.scope;
-  let label=scope==="subject" ? subjectName(savedScope.subject)
+  let label=scope==="subject" ? subjectName(savedScope.subject)+(savedScope.point!==undefined && savedScope.point!=="" && pointById.has(Number(savedScope.point)) ? "・"+pointById.get(Number(savedScope.point)).name : "")
     : scope==="all" ? "全部科目" : scope==="1" || scope==="2" ? groups[Number(scope)-1] : papers[scope]?.name;
   if (!label && questions.length) {
     const first=questions[0];
@@ -1054,7 +1085,11 @@ main.addEventListener("change",event=>{
     document.getElementById(id).focus();
     return;
   }
-  if (id==="subject") setup.subject=value;
+  if (id==="subject") {
+    setup.subject=value;
+    setup.point="";
+  }
+  else if (id==="exam-point") setup.point=value;
   else if (id==="year") setup.year=value;
   else return;
   practiceMessage="";
