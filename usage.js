@@ -3,11 +3,41 @@
 const usageEnabled = document.querySelector('meta[name="faheng-usage"]')?.content==="enabled" && Boolean(progressAccount);
 const isUsageAdmin = document.querySelector('meta[name="faheng-admin"]')?.content==="enabled";
 const usageQueuePrefix = progressStorageKey("faheng.usage.answer")+".";
+const usageSecondsKey = progressStorageKey("faheng.usage.seconds");
+// 為節省 Firebase 免費寫入額度：使用秒數每 15 秒只在本機累計，每 2 分鐘才彙總寫入雲端一次
+const USAGE_TICK = 15000;
+const USAGE_FLUSH = 120000;
+const USAGE_BATCH = 40;
 const pendingUsage = new Map();
 let lastUsageInteraction = 0;
-let submittedUsageSlot = -1;
+let countedUsageSlot = -1;
 let sendingUsage = false;
 let usageTimer;
+
+const usageHourFormat = new Intl.DateTimeFormat("en-CA",{
+  timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"
+});
+
+function usageHourKey(time) {
+  const parts = Object.fromEntries(usageHourFormat.formatToParts(time).map(({type,value})=>[type,value]));
+  return parts.year+"-"+parts.month+"-"+parts.day+"|"+parts.hour;
+}
+
+function readUsageSeconds() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(usageSecondsKey));
+    return stored && typeof stored === "object" ? stored : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeUsageSeconds(seconds) {
+  try {
+    if (Object.keys(seconds).length) localStorage.setItem(usageSecondsKey,JSON.stringify(seconds));
+    else localStorage.removeItem(usageSecondsKey);
+  } catch {}
+}
 
 function recordQuestionUsage(practice, question) {
   if (!usageEnabled) return;
@@ -18,8 +48,23 @@ function recordQuestionUsage(practice, question) {
     if (!localStorage.getItem(key)) localStorage.setItem(key,JSON.stringify(event));
   } catch {}
   markUsageInteraction();
-  clearTimeout(usageTimer);
-  usageTimer=setTimeout(sendUsage,350);
+  // 作答不再每題立即寫入；累積到一批才提早送出
+  if (currentUsageAnswers().length>=USAGE_BATCH) {
+    clearTimeout(usageTimer);
+    usageTimer=setTimeout(sendUsage,350);
+  }
+}
+
+// 每 15 秒檢查一次：前景且 2 分鐘內有操作，就在本機加 15 秒
+function tickUsage() {
+  const now = Date.now();
+  const slot = Math.floor(now/USAGE_TICK);
+  if (document.hidden || now-lastUsageInteraction>120000 || slot===countedUsageSlot) return;
+  countedUsageSlot=slot;
+  const seconds = readUsageSeconds();
+  const key = usageHourKey(now);
+  seconds[key]=(seconds[key] ?? 0)+USAGE_TICK/1000;
+  writeUsageSeconds(seconds);
 }
 
 function markUsageInteraction() {
@@ -35,30 +80,36 @@ function currentUsageAnswers() {
       if (Array.isArray(stored)) queued.set(key,stored);
     }
   } catch {}
-  return [...queued].slice(0,40);
+  return [...queued].slice(0,USAGE_BATCH);
 }
 
+// 把本機累計的秒數與作答題數一次寫入雲端；成功才清掉本機紀錄，失敗則留到下次
 async function sendUsage() {
   if (!usageEnabled || sendingUsage) return;
-  const now = Date.now();
-  const slot = Math.floor(now/15000);
-  const active = !document.hidden && now-lastUsageInteraction<=120000 && slot!==submittedUsageSlot;
+  tickUsage();
+  const seconds = readUsageSeconds();
   const answers = currentUsageAnswers();
-  if (!active && !answers.length) return;
+  if (!answers.length && !Object.keys(seconds).length) return;
   sendingUsage=true;
   try {
-    await fahengCloud.recordUsage({active,answers:answers.map(([,value])=>value)});
-    if (active) submittedUsageSlot=slot;
+    await fahengCloud.recordUsage({seconds,answers:answers.map(([,value])=>value)});
+    const latest = readUsageSeconds();
+    for (const [key,value] of Object.entries(seconds)) {
+      const remaining = (latest[key] ?? 0)-value;
+      if (remaining>0) latest[key]=remaining;
+      else delete latest[key];
+    }
+    writeUsageSeconds(latest);
     for (const [key] of answers) {
       pendingUsage.delete(key);
       try { localStorage.removeItem(key); } catch {}
     }
-    if (answers.length===40) {
+    if (answers.length===USAGE_BATCH) {
       clearTimeout(usageTimer);
       usageTimer=setTimeout(sendUsage,350);
     }
   } catch {
-    // Leave queued answers in place for the next foreground update.
+    // 保留本機累計，下次再送
   } finally {
     sendingUsage=false;
   }
@@ -74,10 +125,11 @@ function startUsage() {
   window.addEventListener("online",sendUsage);
   window.addEventListener("pagehide",sendUsage);
   document.addEventListener("visibilitychange",()=>{
-    if (!document.hidden) markUsageInteraction();
-    sendUsage();
+    if (document.hidden) sendUsage();
+    else markUsageInteraction();
   });
-  setInterval(sendUsage,15000);
+  setInterval(tickUsage,USAGE_TICK);
+  setInterval(sendUsage,USAGE_FLUSH);
 }
 
 const usageDateFormat = new Intl.DateTimeFormat("en-CA",{
