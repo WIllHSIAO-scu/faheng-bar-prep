@@ -369,7 +369,7 @@ button.question-point:hover { border-style: solid; filter: brightness(1.08); }
 .point-card-open { margin-top: 8px; min-height: 36px; font-size: 14px; }
 
 /* ---------- 考點卡片 ---------- */
-#exam-point-card {
+#exam-point-card, #citation-popup {
   width: min(94vw, 720px);
   max-width: min(94vw, 720px);
   max-height: 88vh;
@@ -425,8 +425,32 @@ button.question-point:hover { border-style: solid; filter: brightness(1.08); }
 .pc-more { margin-top: 10px; }
 .pc-actions { margin-top: 18px; }
 @media (max-width: 620px) {
-  #exam-point-card { padding: 18px 16px; }
+  #exam-point-card, #citation-popup { padding: 18px 16px; }
   .pc-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pc-stats div:last-child { grid-column: span 2; }
   .pc-status { margin-left: 0; }
 }
+
+/* ---------- 法條、釋字標籤與彈出視窗 ---------- */
+.cite-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex-basis: 100%; }
+.cite-row-label { font-size: 12px; color: var(--muted); letter-spacing: .06em; }
+.cite-chip {
+  min-height: 0; padding: 1px 9px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--input); color: var(--ink); font: inherit; font-size: 12.5px; font-weight: 600;
+  letter-spacing: .02em; line-height: 1.6; cursor: pointer;
+}
+.cite-chip:hover { border-color: var(--accent-edge); color: var(--accent-visible); }
+.cite-more { font-size: 12px; color: var(--muted); }
+.cite-inline {
+  display: inline; min-height: 0; padding: 0 2px; margin: 0; border: 0; border-radius: 4px;
+  background: none; color: var(--accent-visible); font: inherit; letter-spacing: inherit;
+  text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; cursor: pointer;
+}
+.cite-inline:hover { background: var(--accent-soft); }
+.cite-meta { margin-top: 8px; font-size: 13px; color: var(--muted); letter-spacing: .03em; }
+.cite-text { margin: 0; white-space: pre-line; line-height: 1.85; letter-spacing: .02em; }
+.cite-text.is-clamped {
+  display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden;
+}
+.cite-expand { margin-top: 8px; min-height: 36px; font-size: 14px; }
+#citation-popup .pc-note a { color: var(--accent-visible); }

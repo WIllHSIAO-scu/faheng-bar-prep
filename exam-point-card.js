@@ -72,8 +72,13 @@ function renderPointCard(pointId) {
       stat(right+wrong ? Math.round(right / (right + wrong) * 100)+"%" : "—", "你的答對率")+
     '</div>'+
     '<section class="pc-section"><h3>相關法條</h3>'+
-      (laws.length ? '<div class="pc-chips">'+laws.map(law => '<span class="pc-chip">'+escapeText(law)+'</span>').join("")+'</div>'+
-        '<p class="pc-note">下一階段會改成可點擊，直接彈出條文內容與考過這條的題目。</p>'
+      (laws.length ? '<div class="pc-chips">'+laws.map(law => {
+          const citation = typeof findCitations === "function" ? findCitations(law)[0] : null;
+          return citation
+            ? '<button type="button" class="pc-chip is-link" data-citation="'+escapeText(citation.key)+'">'+escapeText(law)+'</button>'
+            : '<span class="pc-chip">'+escapeText(law)+'</span>';
+        }).join("")+'</div>'+
+        '<p class="pc-note">點法條可看條文內容與考過這條的題目。</p>'
         : '<p class="pc-note">考點全覽未列出法條。</p>')+
     '</section>'+
     (related.length ? '<section class="pc-section"><h3>常一起出現的考點</h3><div class="pc-chips">'+
