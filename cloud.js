@@ -9,6 +9,8 @@ const fahengCloud = (() => {
   const OLD_ORIGIN = "https://faheng-tw-bar-prep.adorablecucumber17.chatgpt.site";
   const AUTH_KEY = "faheng.auth.v1";
   const TIMEOUT = 15000;
+  // app.js 宣告了全域函式 history()，會蓋掉 window.history；在 app.js 載入前先保留瀏覽器原生物件
+  const browserHistory = window.history;
 
   const readJSON = (key, fallback) => {
     try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
@@ -277,7 +279,7 @@ const fahengCloud = (() => {
       reply({type: "faheng-import-done", count: 0});
       return;
     }
-    if (!confirm("將舊站的 "+rows.length+" 筆紀錄（作答紀錄、錯題、收藏、筆記等）合併到 "+currentUser.email+"？")) {
+    if (!confirm("將舊站的 "+rows.length+" 筆紀錄（作答紀錄、錯題、收藏、筆記等）合併到這個 Google 帳號：\n"+currentUser.email+"\n\n請確認這是你本人的帳號，資料只會存進這個帳號。")) {
       accountMessage("已取消搬移。");
       reply({type: "faheng-import-cancelled"});
       return;
@@ -285,14 +287,17 @@ const fahengCloud = (() => {
     accountMessage("搬移中…（"+rows.length+" 筆）");
     try {
       await pushRows(rows);
-      accountMessage("已從舊站搬移 "+rows.length+" 筆紀錄。");
-      reply({type: "faheng-import-done", count: rows.length});
-      history.replaceState(null, "", location.pathname+location.hash);
-      window.dispatchEvent(new Event("online"));
     } catch (error) {
       accountMessage("搬移失敗，請稍後再試一次（"+error.message+"）。");
       reply({type: "faheng-import-failed"});
+      return;
     }
+    accountMessage("已從舊站搬移 "+rows.length+" 筆紀錄到 "+currentUser.email+"。");
+    reply({type: "faheng-import-done", count: rows.length});
+    try {
+      browserHistory.replaceState(null, "", location.pathname+location.hash);
+    } catch {}
+    window.dispatchEvent(new Event("online"));
   });
 
   return {ready, pullRows, pushRows, recordUsage, usageReport, signIn, signOut};
