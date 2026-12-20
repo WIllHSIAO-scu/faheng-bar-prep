@@ -124,35 +124,68 @@ const fahengCloud = (() => {
     return [...rows.values()];
   }
 
-  // 寫入資料列；雲端已有較新版本的列會被規則擋下，直接略過
+  // 資料庫規則限制單筆內容須小於 900,000 字元
+  const MAX_VALUE = 900000;
+  const SKIPPED_KEY = "faheng.cloud.skipped";
+
+  // 記下因為過大而無法上傳的資料，讓使用者看得到，而不是默默消失
+  function noteSkipped(row) {
+    const skipped = readJSON(SKIPPED_KEY, []);
+    skipped.push({kind: String(row[0]), id: String(row[1]), at: Date.now()});
+    localStorage.setItem(SKIPPED_KEY, JSON.stringify(skipped.slice(-50)));
+    accountMessage("有 1 筆資料內容太大，無法同步到雲端（"+row[0]+"）。請縮短該筆筆記後再試。");
+  }
+
+  // 寫入資料列。被規則擋下時先確認原因：
+  // 只有雲端已有同樣新或更新的版本才略過；其他原因（登入失效等）一律拋出，
+  // 讓 progress.js 保留本機待上傳紀錄、稍後重試，避免資料默默遺失。
   async function pushRows(rows) {
     const user = await requireUser();
     const collection = rowsOf(user);
-    for (let i = 0; i < rows.length; i += 25) {
-      await withTimeout(Promise.all(rows.slice(i, i+25).map(row => collection.doc(rowDocId(row)).set({
-        k: String(row[0]), i: row[1], s: String(row[2]), v: JSON.stringify(row[3] ?? null),
-        u: firebase.firestore.FieldValue.serverTimestamp()
-      }).catch(error => {
+    const writeRow = async row => {
+      const value = JSON.stringify(row[3] ?? null);
+      if (value.length >= MAX_VALUE) {
+        noteSkipped(row);
+        return;
+      }
+      const ref = collection.doc(rowDocId(row));
+      const stamp = String(row[2]);
+      try {
+        await ref.set({
+          k: String(row[0]), i: row[1], s: stamp, v: value,
+          u: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      } catch (error) {
         if (error.code !== "permission-denied") throw error;
-      }))));
+        const existing = await ref.get();
+        if (existing.exists && String(existing.data().s) >= stamp) return;
+        throw new Error("401");
+      }
+    };
+    for (let i = 0; i < rows.length; i += 25) {
+      await withTimeout(Promise.all(rows.slice(i, i+25).map(writeRow)));
     }
   }
 
   // 使用統計：作答題數與前景使用秒數，依台灣時間分日、分時段累計
-  async function recordUsage({active, answers}) {
+  // seconds：{"YYYY-MM-DD|HH": 秒數}，由 usage.js 在本機累計後彙總送出
+  // 「最近上線」已由 touchUser() 在每次開站時寫入，這裡不再重複寫 users 文件
+  async function recordUsage({seconds = {}, answers = []}) {
     const user = await requireUser();
     const now = Date.now();
     const increment = firebase.firestore.FieldValue.increment;
     const days = {};
-    for (const answer of answers ?? []) {
+    for (const answer of answers) {
       const {date, hour} = taipeiParts(Number(answer[2]) || now);
       const day = days[date] ??= {q: {}, t: {}};
       day.q[hour] = (day.q[hour] ?? 0) + 1;
     }
-    if (active) {
-      const {date, hour} = taipeiParts(now);
+    for (const [key, value] of Object.entries(seconds)) {
+      const [date, hour] = key.split("|");
+      const amount = Number(value);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}$/.test(hour ?? "") || !(amount > 0)) continue;
       const day = days[date] ??= {q: {}, t: {}};
-      day.t[hour] = (day.t[hour] ?? 0) + 15;
+      day.t[hour] = (day.t[hour] ?? 0) + amount;
     }
     const writes = Object.entries(days).map(([date, day]) => {
       const q = Object.fromEntries(Object.entries(day.q).map(([h, n]) => [h, increment(n)]));
@@ -160,8 +193,7 @@ const fahengCloud = (() => {
       return db.collection("usage").doc(date).collection("visitors").doc(user.uid)
         .set({email: user.email, lastSeen: now, q, t}, {merge: true});
     });
-    writes.push(db.collection("users").doc(user.uid).set({email: user.email, lastSeen: now}, {merge: true}));
-    await withTimeout(Promise.all(writes));
+    if (writes.length) await withTimeout(Promise.all(writes));
   }
 
   async function usageReport(date) {
