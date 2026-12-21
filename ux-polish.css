@@ -565,3 +565,15 @@ button.question-point:hover { border-style: solid; filter: brightness(1.08); }
   .weak-row { grid-template-columns: 28px minmax(0, 1fr); }
   .weak-review { grid-column: 1 / -1; width: 100%; }
 }
+
+/* ---------- 管理員：舊站搬移紀錄 ---------- */
+.import-badge { display: inline-block; margin-left: 6px; padding: 0 8px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid var(--line); white-space: nowrap; }
+.import-badge.is-ok { color: var(--green); border-color: var(--green); }
+.import-badge.is-warn { color: var(--accent-visible); border-color: var(--accent-edge); }
+.import-badge.is-bad { color: var(--red); border-color: var(--red); }
+.import-log { margin: 10px 0 14px; }
+.import-log h3 { margin: 0 0 6px; font-size: 15px; }
+.import-log ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.import-log li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 13.5px; }
+.import-log li .import-badge { margin-left: 0; }
+.import-log time { font-variant-numeric: tabular-nums; }

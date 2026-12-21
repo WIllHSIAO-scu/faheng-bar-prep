@@ -212,6 +212,8 @@ const fahengCloud = (() => {
       list.push({
         email: info.email ?? day.email ?? "",
         lastSeen: typeof info.lastSeen === "number" ? info.lastSeen : null,
+        lastImport: info.lastImport ?? null,
+        importLog: Array.isArray(info.importLog) ? [...info.importLog].sort((a, b) => (b.at ?? 0) - (a.at ?? 0)).slice(0, 8) : [],
         hours: Array.from({length: 24}, (_, h) => {
           const key = String(h).padStart(2, "0");
           return {questions: day.q?.[key] ?? 0, seconds: day.t?.[key] ?? 0};
@@ -281,8 +283,40 @@ const fahengCloud = (() => {
   const importRequested = new URLSearchParams(location.search).get("import") === "old";
   let importAnnounced = false;
 
+  let importTimer = 0;
+  let importReceived = false;
+
+  function deviceLabel() {
+    const ua = navigator.userAgent;
+    const app = /\bLine\//i.test(ua) ? "LINE 內建瀏覽器" : /FBAN|FBAV|FB_IAB/.test(ua) ? "Facebook 內建瀏覽器" :
+      /Instagram/.test(ua) ? "Instagram 內建瀏覽器" : /CriOS|Chrome\//.test(ua) ? "Chrome" :
+      /FxiOS|Firefox\//.test(ua) ? "Firefox" : /Safari\//.test(ua) ? "Safari" : "其他瀏覽器";
+    const os = /iPhone|iPad|iPod/.test(ua) ? "iPhone/iPad" : /Android/.test(ua) ? "Android" :
+      /Macintosh/.test(ua) ? "Mac" : /Windows/.test(ua) ? "Windows" : "其他裝置";
+    return os+"・"+app;
+  }
+
+  // 搬移紀錄：只記時間、結果、筆數與裝置類型，不含作答內容；管理員在「使用統計」可看到
+  function logImport(status, extra = {}) {
+    if (!currentUser || !db) return Promise.resolve();
+    const entry = {at: Date.now(), status, device: deviceLabel(), ...extra};
+    return db.collection("users").doc(currentUser.uid).set({
+      email: currentUser.email,
+      lastImport: entry,
+      importLog: firebase.firestore.FieldValue.arrayUnion(entry)
+    }, {merge: true}).catch(() => {});
+  }
+
+  function clearImportFlag() {
+    try {
+      const url = new URL(location.href);
+      url.searchParams.delete("import");
+      browserHistory.replaceState(null, "", url.pathname+url.search+url.hash);
+    } catch {}
+  }
+
   function handleImportRequest() {
-    if (!importRequested || importAnnounced || !window.opener) return;
+    if (!importRequested || importAnnounced) return;
     const dialog = document.getElementById("progress-settings");
     if (!currentUser) {
       dialog?.showModal?.();
@@ -290,9 +324,22 @@ const fahengCloud = (() => {
       return;
     }
     importAnnounced = true;
-    window.opener.postMessage({type: "faheng-import-ready", email: currentUser.email}, OLD_ORIGIN);
     dialog?.showModal?.();
+    if (!window.opener) {
+      // 和舊站分頁的連線已斷（常見：登入時整頁跳到 Google 再回來，或從 LINE 等 App 內開啟）
+      accountMessage("沒有收到舊站的資料：和舊站分頁的連線中斷了（常見原因是登入時整頁跳到 Google）。"+
+        "你現在已登入 "+currentUser.email+"，請回到舊站分頁，再按一次「搬到新站」即可。");
+      logImport("no-opener");
+      clearImportFlag();
+      return;
+    }
+    window.opener.postMessage({type: "faheng-import-ready", email: currentUser.email}, OLD_ORIGIN);
     accountMessage("正在等待舊站傳送資料…");
+    importTimer = setTimeout(() => {
+      if (importReceived) return;
+      accountMessage("等了 30 秒仍沒有收到舊站資料。請回到舊站分頁，確認已登入舊站，再按一次「搬到新站」。");
+      logImport("timeout");
+    }, 30000);
   }
 
   function validRow(row) {
@@ -304,15 +351,19 @@ const fahengCloud = (() => {
   window.addEventListener("message", async event => {
     if (event.origin !== OLD_ORIGIN || event.data?.type !== "faheng-export") return;
     if (!currentUser) return;
+    importReceived = true;
+    clearTimeout(importTimer);
     const rows = Array.isArray(event.data.rows) ? event.data.rows.filter(validRow) : [];
     const reply = message => event.source?.postMessage(message, OLD_ORIGIN);
     if (!rows.length) {
-      accountMessage("舊站沒有可搬移的資料。");
+      accountMessage("舊站沒有可搬移的資料（0 筆）。請確認舊站登入的是你平常做題的帳號。");
+      logImport("empty", {count: 0});
       reply({type: "faheng-import-done", count: 0});
       return;
     }
     if (!confirm("將舊站的 "+rows.length+" 筆紀錄（作答紀錄、錯題、收藏、筆記等）合併到這個 Google 帳號：\n"+currentUser.email+"\n\n請確認這是你本人的帳號，資料只會存進這個帳號。")) {
-      accountMessage("已取消搬移。");
+      accountMessage("已取消搬移。需要時請回到舊站再按一次「搬到新站」。");
+      logImport("cancelled", {count: rows.length});
       reply({type: "faheng-import-cancelled"});
       return;
     }
@@ -321,10 +372,12 @@ const fahengCloud = (() => {
       await pushRows(rows);
     } catch (error) {
       accountMessage("搬移失敗，請稍後再試一次（"+error.message+"）。");
+      logImport("failed", {count: rows.length, detail: String(error.message ?? error).slice(0, 120)});
       reply({type: "faheng-import-failed"});
       return;
     }
     accountMessage("已從舊站搬移 "+rows.length+" 筆紀錄到 "+currentUser.email+"。");
+    await logImport("done", {count: rows.length});
     reply({type: "faheng-import-done", count: rows.length});
     try {
       browserHistory.replaceState(null, "", location.pathname+location.hash);

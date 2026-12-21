@@ -199,7 +199,7 @@ function usageReportMarkup() {
     visitors.map(({visitor:item,index:i})=>{
       const total = usageTotals(item);
       return '<tr><th scope="row"><button type="button" data-action="usage-user" data-value="'+i+'" aria-pressed="'+(i===index)+'">'+
-        escapeText(item.email)+'</button></th><td>'+tally(total.questions)+' 題</td><td>'+usageDuration(total.seconds)+'</td></tr>';
+        escapeText(item.email)+'</button>'+importBadge(item.lastImport)+'</th><td>'+tally(total.questions)+' 題</td><td>'+usageDuration(total.seconds)+'</td></tr>';
     }).join("")+'</tbody></table></section>'+
     '<section class="panel usage-panel"><h2>每小時統計</h2>'+
     '<p class="muted usage-selected">'+escapeText(visitor.email)+
@@ -207,6 +207,7 @@ function usageReportMarkup() {
     (!totalForDate.questions && !totalForDate.seconds ? '<p class="muted">所選日期沒有作答或前景使用紀錄。</p>' : "")+
     (lastDate && lastDate!==usageReportDate ? '<button type="button" class="secondary usage-latest" data-action="usage-latest" data-value="'+
       lastDate+'">跳到最近使用日</button>' : "")+
+    importLogMarkup(visitor, stamp)+
     '<table class="usage-hours"><thead><tr><th scope="col">時段</th><th scope="col">作答題數</th><th scope="col">使用時間</th></tr></thead><tbody>'+
     visitor.hours.map((hour,h)=>{
       const interval = String(h).padStart(2,"0")+":00–"+String(h+1).padStart(2,"0")+":00";
@@ -264,4 +265,31 @@ function setUsageDate(value) {
   const input = document.querySelector("#usage-date");
   if (input) input.value=value;
   loadUsageReport();
+}
+
+// ===== 舊站搬移紀錄（管理員檢視） =====
+const IMPORT_STATUS = {
+  done: ["成功", "is-ok"],
+  cancelled: ["在確認視窗按了取消", "is-warn"],
+  failed: ["寫入雲端失敗", "is-bad"],
+  empty: ["舊站沒有資料（0 筆）", "is-warn"],
+  "no-opener": ["連線中斷，沒收到舊站資料", "is-bad"],
+  timeout: ["等候逾時，舊站沒有送出資料", "is-bad"]
+};
+
+function importBadge(entry) {
+  if (!entry) return "";
+  const [label, tone] = IMPORT_STATUS[entry.status] ?? [entry.status, "is-warn"];
+  return ' <span class="import-badge '+tone+'">'+(entry.status==="done" ? "已搬 "+tally(entry.count ?? 0)+" 筆" : "搬移："+escapeText(label))+'</span>';
+}
+
+function importLogMarkup(visitor, stamp) {
+  if (!visitor.importLog?.length) return '<p class="muted import-none">搬移紀錄：尚無（此功能上線前的搬移不會留下紀錄）</p>';
+  return '<div class="import-log"><h3>舊站搬移紀錄</h3><ol>'+visitor.importLog.map(entry=>{
+    const [label, tone] = IMPORT_STATUS[entry.status] ?? [entry.status, "is-warn"];
+    return '<li><time>'+stamp.format(entry.at)+'</time><span class="import-badge '+tone+'">'+escapeText(label)+'</span>'+
+      (typeof entry.count==="number" && entry.status!=="empty" ? '<span>'+tally(entry.count)+' 筆</span>' : '')+
+      '<span class="muted">'+escapeText(entry.device ?? "")+'</span>'+
+      (entry.detail ? '<span class="muted">'+escapeText(entry.detail)+'</span>' : '')+'</li>';
+  }).join("")+'</ol></div>';
 }
