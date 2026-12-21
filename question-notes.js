@@ -177,11 +177,11 @@ function noteBlocksMarkup(question) {
     const label="筆記 "+(++noteCount);
     return '<div class="question-note-field" data-note-block="'+key+'"><div class="row note-field-tools">'+
       '<div class="note-block-label">'+noteMoveHandle(label)+'<span class="field-label">'+label+'</span></div>'+
-      '<button type="button" class="secondary expand-note" data-action="expand-note" data-value="'+id+
-      '" aria-label="展開編輯'+label+'">展開</button></div>'+
-      '<div class="rich-note-input note-preview">'+(field.text.trim() ? noteFieldHtml(field) : '<span class="muted">這段筆記尚無內容。</span>')+'</div>'+
+      '<div class="note-field-buttons"><button type="button" class="secondary expand-note" data-action="expand-note" data-value="'+id+
+      '" aria-label="展開編輯'+label+'">展開</button>'+
       '<button type="button" class="danger-outline" data-action="delete-note-field" data-value="'+id+
-      '" aria-label="刪除'+label+'">刪除欄位</button></div>';
+      '" aria-label="刪除'+label+'">刪除欄位</button></div></div>'+
+      '<div class="rich-note-input note-preview">'+(field.text.trim() ? noteFieldHtml(field) : '<span class="muted">這段筆記尚無內容。</span>')+'</div></div>';
   }).join("") : '<p class="muted">還沒有筆記或連結。</p>';
 }
 
